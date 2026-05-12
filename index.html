@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SSE Loader</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            padding: 40px;
+        }
+
+        #loader {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: blue;
+            animation: bounce 1.4s infinite ease-in-out;
+        }
+
+        .dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes bounce {
+            0%, 80%, 100% {
+                transform: scale(0.5);
+                opacity: 0.5;
+            }
+
+            40% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
+        }
+
+        #messages {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>SSE Loader Test</h2>
+
+    <!-- LOADER -->
+    <div id="loader">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+
+        <span>Loading events...</span>
+    </div>
+
+    <!-- SSE DATA -->
+    <div id="messages"></div>
+
+    <script>
+
+        const loader = document.getElementById("loader");
+        const messages = document.getElementById("messages");
+
+        // SHOW LOADER INITIALLY
+        loader.style.display = "flex";
+
+        try {
+
+            const eventSource = new EventSource("http://localhost:8080/events");
+
+            eventSource.onmessage = (event) => {
+
+                // HIDE LOADER AFTER FIRST MESSAGE
+                loader.style.display = "none";
+
+                messages.innerHTML += `
+                    <p>${event.data}</p>
+                `;
+            };
+
+            eventSource.onerror = (err) => {
+                console.error("SSE ERROR", err);
+
+                loader.innerHTML = `
+                    <span style="color:red">
+                        Connection Failed
+                    </span>
+                `;
+            };
+
+        } catch (e) {
+            console.error(e);
+        }
+
+    </script>
+
+</body>
+</html>
